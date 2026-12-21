@@ -27,8 +27,9 @@ MJMark Studio Type  •  Windows 版
 Win+R 输入 %LOCALAPPDATA%\MJMark 后用记事本打开 settings.json。保存即生效。
 "style": "random" 随机，pool 为参与抽取的编号，例如 ["02","03","06","07"]。指定单款时将 random 改成两位编号。
 00 原纯文字模式（仅此模式使用 font 字体编号）
-01 电影片头  02 杂志斜体  03 手写签名  04 胶片档案
-05 DM Sans 宽字距  06 Bodoni Moda 纯衬线  07 Barlow Condensed 窄体  08 艺术馆藏
+所有主水印仅显示单行署名，无副标题。
+01 Jost 宽字距  02 杂志斜体  03 手写签名  04 DM Mono 等宽
+05 DM Sans 宽字距  06 Bodoni Moda 纯衬线  07 Barlow Condensed 窄体  08 Lora 斜体
 smart 与 aspect_width 都开启时按画幅决定宽度，覆盖 width_percent。关闭 aspect_width 恢复旧版宽度浮动。关闭 smart 时固定使用 width_percent，默认 18。center_x_percent 和 center_y_percent 为整体中心坐标，默认 50、62。opacity_percent 为不透明度，默认 30。
 
 【本地档案版】

@@ -31,25 +31,12 @@ def artwork(t,s,w,font):
         im=im.crop(im.getbbox())
         return im.resize((width,max(1,round(width*im.height/im.width))),Image.Resampling.LANCZOS)
     if s=='00': return line(t,None,w)
-    face=['','01','06','08','04','02','05','05','07'][int(s)]
-    im=Image.new('L',(2400,1400))
-    d=ImageDraw.Draw(im)
-    def place(m,x,y): im.paste(m,(x-m.width//2,y-m.height//2))
-    if s in ('01','04','08'):
-        main=line(t,face,2120,{'01':46,'04':0,'08':6}[s])
-        place(main,1200,540)
-        sub={'01':'VISUAL WORKS','04':'35MM  /  VISUAL ARCHIVE','08':'VISUAL STUDIES'}[s]
-        place(line(sub,'04' if s=='04' else '01',{'01':880,'04':1520,'08':1180}[s],72 if s!='04' else 14),1200,540+main.height//2+100)
-    elif s=='05':
-        return line(t,'02',w,28)
-    elif s=='06':
-        return line(t,'05',w)
-    elif s=='07':
-        return line(t,'03',w,10)
-    else:
-        place(line(t,face,2140),1200,700)
-    im=im.crop(im.getbbox())
-    return im.resize((w,max(1,round(w*im.height/im.width))),Image.Resampling.LANCZOS)
+    # Font ID and tracking at the 240 px design size. All styles are single-line.
+    face,spacing={
+        '01':('01',46), '02':('06',0), '03':('08',0), '04':('04',0),
+        '05':('02',28), '06':('05',0), '07':('03',10), '08':('07',6),
+    }[s]
+    return line(t,face,w,spacing)
 
 def mark(p,c,font,style,hdr=False):
     hdr_error=None
@@ -103,7 +90,7 @@ def mark(p,c,font,style,hdr=False):
         else:
             w=round(w*random.uniform(.95,1.10))
         a=min(1,a*random.uniform(.90,1.1))
-    r.update(design_version='Type-1',width_px=w)
+    r.update(design_version='Type-2',width_px=w)
     mask=artwork(t,style,w,font)
     h=mask.height
     if w<10 or h<2: raise ValueError('图片太小')
