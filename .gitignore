@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db
+Watermarked/
+MJMark-GO-*/
+env/
+.venv/
+*.jpg
+*.png
+*.webp
+.env

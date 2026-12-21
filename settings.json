@@ -1,0 +1,28 @@
+{
+  "font": "01",
+  "text": "@Gravityodyssey",
+  "width_percent": 18,
+  "opacity_percent": 30,
+  "center_x_percent": 50,
+  "center_y_percent": 62,
+  "style": "random",
+  "pool": [
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08"
+  ],
+  "micro": true,
+  "orbit": true,
+  "metadata": true,
+  "micro_percent": 14,
+  "orbit_percent": 14,
+  "frequency": false,
+  "smart": true,
+  "aspect_width": true,
+  "hdr_stops": 1.25
+}
