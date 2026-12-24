@@ -56,3 +56,6 @@ transparent, no background plate.
 - Locked size: 20% of image width, at the original main-mark position.
 - Interior must stay truly hollow; any fill or stripe residue reads as a
   dirty cutout. Edges clean, counters (R/A/O/D) complete.
+- Main watermark randomly alternates between the brackets outline version
+  (`assets/gravityodyssey-main.png`) and the plain outline version
+  (`assets/gravityodyssey-outline.png`), 20% of image width.
