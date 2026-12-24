@@ -43,3 +43,16 @@ settings.json 中 micro、orbit、metadata 可分别设为 false 关闭微型文
 默认关闭。若要试用，在 CMD 运行以下命令安装额外依赖，再把 frequency 改为 true。
 "%LOCALAPPDATA%\MJMark\env\Scripts\python.exe" -m pip install numpy
 仅 RGB 图，至少 2048 个完整 8×8 块。会改变水印框外的像素。按编号在随机块加入弱 DCT 信号。在档案选中该条，点频域检测，分别选择原图与同尺寸成品对比相关值。无通用阈值，不可盲提取编号，不保证抗压缩或截图。日常建议保持关闭。
+
+## Liquid-glass text watermark (2026-12-24)
+
+Finalized style: American-comic movie-title lettering, full name
+`GRAVITYODYSSEY`, liquid-glass hollow letters with burnt-orange outline,
+white specular highlight edge and chromatic dispersion, interior fully
+transparent, no background plate.
+
+- Template (user-approved version): `assets/liquid-glass-gravityodyssey.png`
+- Hi-res variant: `assets/liquid-glass-gravityodyssey-hires.png`
+- Locked size: 20% of image width, at the original main-mark position.
+- Interior must stay truly hollow; any fill or stripe residue reads as a
+  dirty cutout. Edges clean, counters (R/A/O/D) complete.
