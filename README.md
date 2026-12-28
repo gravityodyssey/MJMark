@@ -59,3 +59,7 @@ transparent, no background plate.
 - Main watermark randomly alternates between the brackets outline version
   (`assets/gravityodyssey-main.png`) and the plain outline version
   (`assets/gravityodyssey-outline.png`), 20% of image width.
+- This is implemented by `main_mode: "template_random"` in `settings.json`.
+  Position still follows the original `center_x_percent` /
+  `center_y_percent` anchor and smart-position logic. Set
+  `main_mode` to `"font"` to return to the numbered font styles.

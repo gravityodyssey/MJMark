@@ -17,6 +17,27 @@ def styles(c):
         if len(pool)>1 and pool[0]==last: pool[0],pool[-1]=pool[-1],pool[0]
         for last in pool: yield last
 
+def main_templates(c):
+    paths=[]
+    for value in c.get('main_templates',[]):
+        path=(root/str(value)).resolve()
+        if root.resolve() not in path.parents or path.suffix.lower()!='.png' or not path.is_file():
+            raise ValueError('main_templates 只能使用仓库内的 PNG 模板')
+        if path not in paths: paths.append(path)
+    if not paths: raise ValueError('main_templates 为空')
+    last=None
+    while True:
+        random.shuffle(paths)
+        if len(paths)>1 and paths[0]==last: paths[0],paths[-1]=paths[-1],paths[0]
+        for last in paths: yield last
+
+def template_artwork(path,w):
+    with Image.open(path) as src:
+        if src.format!='PNG' or 'A' not in src.getbands():
+            raise ValueError('主水印模板必须是带透明通道的 PNG')
+        im=src.convert('RGBA')
+    return im.resize((w,max(1,round(w*im.height/im.width))),Image.Resampling.LANCZOS)
+
 def artwork(t,s,w,font):
     def line(txt,n,width,space=0):
         face=ImageFont.truetype(str(root/'fonts'/n/'font.ttf') if n else font,240)
@@ -38,7 +59,7 @@ def artwork(t,s,w,font):
     }[s]
     return line(t,face,w,spacing)
 
-def mark(p,c,font,style,hdr=False):
+def mark(p,c,font,style,hdr=False,template=None):
     hdr_error=None
     if hdr and p.parent.name=='HDR' and p.parent.parent.name=='Watermarked':
         raise ValueError('跳过 HDR 输出目录')
@@ -71,7 +92,8 @@ def mark(p,c,font,style,hdr=False):
     t=c['text'].strip()
     if not t: raise ValueError('水印文字为空')
     r=ar.record(p,im)
-    r.update(author=t,style=style,settings=c,frequency=bool(c.get('frequency')))
+    r.update(author=t,style=('template:'+template.stem if template else style),settings=c,frequency=bool(c.get('frequency')))
+    if template: r['main_template']=str(template.relative_to(root))
     if r['frequency']: im=ar.frequency(im,r['id'])
     alpha=im.getchannel('A') if im.mode=='RGBA' else None
     if c.get('metadata',True):
@@ -81,18 +103,25 @@ def mark(p,c,font,style,hdr=False):
         v=float(c[k+'_percent'])/100
         if not 0<v<=1: raise ValueError(k)
         return v
-    w=round(W*pct('width'))
-    a=pct('opacity')
-    if c.get('smart',True):
-        if c.get('aspect_width',True):
-            lo,hi=(15,17) if W>H else ((18,21) if W<H else (18,18))
-            w=round(W*random.uniform(lo,hi)/100)
-        else:
-            w=round(w*random.uniform(.95,1.10))
-        a=min(1,a*random.uniform(.90,1.1))
-    r.update(design_version='Type-2',width_px=w)
-    mask=artwork(t,style,w,font)
-    h=mask.height
+    if template:
+        # Approved template mode: exactly 20% of image width by default,
+        # while center_x/center_y and smart positioning stay as before.
+        w=round(W*float(c.get('main_width_percent',20))/100)
+        a=float(c.get('main_opacity_percent',100))/100
+        if not 0<w<=W or not 0<a<=1: raise ValueError('main_width_percent / main_opacity_percent')
+    else:
+        w=round(W*pct('width'))
+        a=pct('opacity')
+        if c.get('smart',True):
+            if c.get('aspect_width',True):
+                lo,hi=(15,17) if W>H else ((18,21) if W<H else (18,18))
+                w=round(W*random.uniform(lo,hi)/100)
+            else:
+                w=round(w*random.uniform(.95,1.10))
+            a=min(1,a*random.uniform(.90,1.1))
+    r.update(design_version=('Template-1' if template else 'Type-2'),width_px=w)
+    artwork_im=template_artwork(template,w) if template else artwork(t,style,w,font)
+    h=artwork_im.height
     if w<10 or h<2: raise ValueError('图片太小')
     x=round(W*pct('center_x')-w/2)
     y=round(H*pct('center_y')-h/2)
@@ -100,14 +129,22 @@ def mark(p,c,font,style,hdr=False):
     import smart
     x,y,ink=smart.position(im,c,r,x,y,w,h)
     r['ink']=ink
-    pad=max(2,round(w*.017))
-    shadow=Image.new('L',(w+2*pad,h+2*pad))
-    shadow.paste(mask,(pad,pad+max(1,round(w*.004))))
-    shadow=shadow.filter(ImageFilter.GaussianBlur(max(.6,w*.006))).point(lambda z:z*a*.52)
-    im.paste('black' if ink=='white' else 'white',(x-pad,y-pad,x+w+pad,y+h+pad),shadow)
-    im.paste(ink,(x,y,x+w,y+h),mask.point(lambda z:z*a))
+    if template:
+        if a<1:
+            artwork_im.putalpha(artwork_im.getchannel('A').point(lambda z:z*a))
+        im.paste(artwork_im,(x,y),artwork_im)
+        main_box=(x,y,x+w,y+h)
+    else:
+        mask=artwork_im
+        pad=max(2,round(w*.017))
+        shadow=Image.new('L',(w+2*pad,h+2*pad))
+        shadow.paste(mask,(pad,pad+max(1,round(w*.004))))
+        shadow=shadow.filter(ImageFilter.GaussianBlur(max(.6,w*.006))).point(lambda z:z*a*.52)
+        im.paste('black' if ink=='white' else 'white',(x-pad,y-pad,x+w+pad,y+h+pad),shadow)
+        im.paste(ink,(x,y,x+w,y+h),mask.point(lambda z:z*a))
+        main_box=(x-pad,y-pad,x+w+pad,y+h+pad)
     r.update(center=[x+w/2,y+h/2],opacity=a)
-    ar.stamp(im,c,r,(x-pad,y-pad,x+w+pad,y+h+pad))
+    ar.stamp(im,c,r,main_box)
     if alpha is not None: im.putalpha(alpha)
     r['output_phash']=ar.ph(im)
     d=p.parent/'Watermarked'
@@ -146,13 +183,17 @@ def main():
         font=next(str(fonts/n) for n in ['segoeui.ttf','arial.ttf','msyh.ttc'] if (fonts/n).exists())
         choice=str(c.get("font","00")).zfill(2)
         if choice!="00": font=str(root/"fonts"/choice/"font.ttf")
-        sequence=styles(c)
-        style=next(sequence)
+        template_mode=str(c.get('main_mode','font')).lower()=='template_random'
+        sequence=main_templates(c) if template_mode else styles(c)
+        choice=next(sequence)
         hdr=sys.argv[1:2]==['--hdr']
         for s in sys.argv[2 if hdr else 1:]:
             try:
-                mark(Path(s),c,font,style,hdr)
-                style=next(sequence)
+                if template_mode:
+                    mark(Path(s),c,font,None,hdr,template=choice)
+                else:
+                    mark(Path(s),c,font,choice,hdr)
+                choice=next(sequence)
                 ok+=1
             except Exception as e: errors.append(Path(s).name+' — '+str(e))
     except Exception as e: errors.append(str(e))

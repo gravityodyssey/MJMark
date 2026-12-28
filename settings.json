@@ -5,6 +5,13 @@
   "opacity_percent": 30,
   "center_x_percent": 50,
   "center_y_percent": 62,
+  "main_mode": "template_random",
+  "main_templates": [
+    "assets/gravityodyssey-main.png",
+    "assets/gravityodyssey-outline.png"
+  ],
+  "main_width_percent": 20,
+  "main_opacity_percent": 100,
   "style": "random",
   "pool": [
     "01",
